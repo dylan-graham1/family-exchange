@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Family Gift Exchange</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Mountains+of+Christmas:wght@700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --pine:#13302a; --pine-2:#1c4238; --cream:#fbf6ec; --paper:#fffdf8;
+    --ink:#2a2420; --muted:#7a6f66; --berry:#b3261e; --berry-dark:#8e1c16;
+    --gold:#c9a227; --line:#e6dccb;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; min-height:100vh; color:var(--ink);
+    font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:
+      radial-gradient(circle at 20% 10%, rgba(255,255,255,.06) 0 2px, transparent 3px) 0 0/90px 90px,
+      radial-gradient(circle at 70% 60%, rgba(255,255,255,.05) 0 1.5px, transparent 2.5px) 0 0/70px 70px,
+      linear-gradient(180deg,var(--pine),var(--pine-2));
+    display:flex; justify-content:center; padding:32px 16px 64px;
+  }
+  main{width:100%; max-width:620px}
+  header{text-align:center; color:var(--cream); margin-bottom:22px}
+  h1{font-family:'Mountains of Christmas',Fraunces,Georgia,serif; font-weight:700; font-size:clamp(2.4rem,8vw,3.4rem); text-shadow:0 2px 0 rgba(0,0,0,.3); margin:.2em 0 0; letter-spacing:-.01em}
+  header p{margin:.3em 0 0; opacity:.8}
+  .card{background:var(--paper); border-radius:18px; padding:26px; box-shadow:0 18px 50px rgba(0,0,0,.35)}
+  h2{font-family:Fraunces,Georgia,serif; font-weight:600; font-size:1.35rem; margin:0 0 4px}
+  label{display:block; font-weight:600; margin:18px 0 6px}
+  .hint{color:var(--muted); font-size:.88rem; margin:2px 0 8px; font-weight:400}
+  input,textarea{
+    width:100%; font:inherit; color:inherit; background:var(--cream);
+    border:1.5px solid var(--line); border-radius:10px; padding:10px 12px; outline:none;
+  }
+  input:focus,textarea:focus{border-color:var(--gold); background:#fff}
+  textarea{resize:vertical; min-height:150px}
+  details{margin-top:18px; border-top:1px dashed var(--line); padding-top:12px}
+  summary{cursor:pointer; font-weight:600; color:var(--berry)}
+  details textarea{min-height:90px}
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    font:600 1rem/1 inherit; font-family:inherit; border:0; border-radius:999px; cursor:pointer;
+    padding:13px 22px; background:var(--berry); color:#fff; transition:transform .1s, background .2s;
+  }
+  .btn:hover{background:var(--berry-dark)}
+  .btn:active{transform:scale(.97)}
+  .btn.ghost{background:transparent; color:var(--berry); border:1.5px solid var(--berry)}
+  .btn.ghost:hover{background:#fbeeed}
+  .btn.small{padding:8px 14px; font-size:.88rem}
+  .btn.block{width:100%; margin-top:22px; padding:16px}
+  .error{background:#fbeeed; color:var(--berry-dark); border-radius:10px; padding:10px 12px; margin-top:16px; display:none; font-size:.93rem}
+  .error.show{display:block}
+  .warn{background:#fbf3d9; border-radius:10px; padding:12px 14px; font-size:.92rem; margin:14px 0 6px}
+  ul.links{list-style:none; padding:0; margin:16px 0 0}
+  ul.links li{display:flex; align-items:center; gap:10px; padding:12px 0; border-bottom:1px solid var(--line)}
+  ul.links li:last-child{border-bottom:0}
+  ul.links .who{flex:1; font-weight:600; min-width:0; overflow-wrap:anywhere}
+  ul.links .done{color:#2f7d4f; font-size:.85rem; font-weight:600}
+  .row{display:flex; gap:10px; flex-wrap:wrap; margin-top:18px}
+  .hidden{display:none !important}
+  footer{text-align:center; color:var(--cream); opacity:.55; font-size:.8rem; margin-top:20px}
+
+  /* Snow */
+  .flake{position:fixed; top:-20px; color:#fff; pointer-events:none; z-index:0; user-select:none; animation:snow linear infinite}
+  @keyframes snow{to{transform:translate(var(--drift),110vh) rotate(360deg)}}
+  main{position:relative; z-index:1}
+
+  /* Reveal view */
+  .reveal{text-align:center; overflow:hidden}
+  .for{color:var(--muted); font-size:.95rem; margin:0}
+  .for strong{color:var(--ink); font-size:1.15rem; display:block; margin-top:2px}
+  .wheelWrap{position:relative; width:min(100%,380px); aspect-ratio:1; margin:22px auto 8px}
+  #wheel{width:100%; height:100%; display:block; transition:transform 6s cubic-bezier(.12,.72,.1,1); will-change:transform}
+  .rim{position:absolute; inset:0; pointer-events:none}
+  .bulb{animation:twinkle 1.2s ease-in-out infinite alternate}
+  .bulb.b{animation-delay:.6s}
+  @keyframes twinkle{from{opacity:1}to{opacity:.35}}
+  .pointer{position:absolute; left:50%; top:-14px; transform:translateX(-50%); width:52px; z-index:3; filter:drop-shadow(0 3px 3px rgba(0,0,0,.35)); transform-origin:50% 20%}
+  .pointer.tick{animation:tick .12s ease-out}
+  @keyframes tick{50%{transform:translateX(-50%) rotate(-14deg)}}
+  .hub{position:absolute; left:50%; top:50%; width:22%; aspect-ratio:1; transform:translate(-50%,-50%); z-index:2;
+       border-radius:50%; border:0; cursor:pointer; padding:0;
+       background:radial-gradient(circle at 35% 30%,#ffe9a3,#c9a227 60%,#8a6d12); box-shadow:0 4px 14px rgba(0,0,0,.35), inset 0 -3px 6px rgba(0,0,0,.25);
+       font:700 clamp(.8rem,3.4vw,1rem)/1 'Mountains of Christmas',Fraunces,serif; color:#5a1410}
+  .hub:disabled{cursor:default}
+  .result{margin-top:6px; animation:pop .5s cubic-bezier(.2,1.4,.4,1)}
+  @keyframes pop{from{transform:scale(.6); opacity:0}}
+  .result .big{font-family:'Mountains of Christmas',Fraunces,Georgia,serif; font-size:clamp(2.2rem,9vw,3rem); font-weight:700; color:var(--berry); margin:.05em 0; line-height:1.1}
+  .note{background:var(--cream); border-radius:12px; padding:12px 14px; margin-top:16px; white-space:pre-wrap; text-align:left}
+  .confetti{position:fixed; top:-12px; width:9px; height:14px; z-index:50; pointer-events:none; animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div aria-hidden="true" style="font-size:2.2rem">🎄</div>
+    <h1 id="pageTitle">Family Gift Exchange</h1>
+    <p id="pageSub">Draw names for the family gift exchange, even when you're apart.</p>
+  </header>
+
+  <!-- SETUP -->
+  <section id="setup" class="card hidden">
+    <h2>Who's in this year?</h2>
+    <p class="hint">Couples go on one line together, just like one slip in the hat.</p>
+
+    <label for="title">Event name</label>
+    <input id="title" value="Christmas 2026">
+
+    <label for="names">Names
+      <div class="hint">One per line. Write couples together, like "Mike &amp; Sarah".</div>
+    </label>
+    <textarea id="names" placeholder="Mom & Dad&#10;Mike & Sarah&#10;Jen & Carlos&#10;Grandma&#10;Uncle Ray"></textarea>
+
+    <label for="note">Note for everyone <span class="hint">(optional)</span></label>
+    <input id="note" placeholder="e.g. $50 limit, gifts opened Christmas Eve">
+
+    <details>
+      <summary>Pairings to avoid (optional)</summary>
+      <p class="hint">Useful for skipping last year's matches. One per line as <em>giver &gt; receiver</em>, using the names exactly as written above.</p>
+      <textarea id="avoid" placeholder="Mike & Sarah > Grandma&#10;Uncle Ray > Mom & Dad"></textarea>
+    </details>
+
+    <div id="error" class="error" role="alert"></div>
+    <button id="drawBtn" class="btn block">🎄 Draw the names</button>
+  </section>
+
+  <!-- RESULTS (for the organizer) -->
+  <section id="results" class="card hidden">
+    <h2>The names are drawn</h2>
+    <p class="hint" style="margin-top:6px">Send each person or couple <strong>their own link</strong>. Opening a link shows who that person is buying for, so don't open anyone else's link, including your own until you're ready.</p>
+    <div class="warn">You won't see the matches here. Each link only shows its own person's name.</div>
+    <ul id="linkList" class="links"></ul>
+    <div class="row">
+      <button id="copyAll" class="btn ghost small">Copy all links as one message</button>
+      <button id="redraw" class="btn ghost small">Start over</button>
+    </div>
+  </section>
+
+  <!-- REVEAL (for each participant) -->
+  <section id="reveal" class="card reveal hidden">
+    <p class="for">Ho ho ho! This spin is for<strong id="revealFor"></strong></p>
+    <div class="wheelWrap" id="wheelWrap">
+      <svg class="pointer" id="pointer" viewBox="0 0 52 64" aria-hidden="true">
+        <path d="M26 64 L12 26 H40Z" fill="#b3261e" stroke="#fff" stroke-width="2"/>
+        <path d="M26 0l6.5 13.5 14.8 2.1-10.7 10.4 2.5 14.7L26 33.8l-13.1 6.9 2.5-14.7L4.7 15.6l14.8-2.1Z" fill="#f2c94c" stroke="#9a7a12" stroke-width="1.5"/>
+      </svg>
+      <svg id="wheel" viewBox="0 0 400 400" aria-hidden="true"></svg>
+      <svg class="rim" id="rim" viewBox="0 0 400 400" aria-hidden="true"></svg>
+      <button class="hub" id="hubBtn" aria-label="Spin the wheel">SPIN</button>
+    </div>
+    <div id="preReveal">
+      <p class="hint">Make sure that's your name above, then give it a spin.</p>
+      <button id="pullBtn" class="btn">🎁 Spin the wheel</button>
+    </div>
+    <div id="postReveal" class="result hidden">
+      <p class="for">You're getting a gift for</p>
+      <div class="big" id="revealTo"></div>
+      <div id="revealNote" class="note hidden"></div>
+      <p class="hint" style="margin-top:14px">Keep it a secret from everyone 🤫🎅. You can come back to this link any time.</p>
+    </div>
+    <div id="badLink" class="hidden">
+      <p>This link doesn't look right. Ask whoever drew the names to send it again.</p>
+    </div>
+  </section>
+
+  <footer>Made for the family. Nothing is sent to a server: everything stays in the links.</footer>
+</main>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const KEY = 'family-hat-ho-ho-ho';
+  const STORE = 'family-hat-setup-v1';
+
+  // ---- Encoding: light scramble so a link can't be read at a glance ----
+  const te = new TextEncoder(), td = new TextDecoder();
+  const k = te.encode(KEY);
+  function encode(obj) {
+    const bytes = te.encode(JSON.stringify(obj)).map((b, i) => b ^ k[i % k.length]);
+    let s = ''; bytes.forEach(c => s += String.fromCharCode(c));
+    return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function decode(str) {
+    str = str.replace(/-/g, '+').replace(/_/g, '/');
+    while (str.length % 4) str += '=';
+    const bytes = Uint8Array.from(atob(str), c => c.charCodeAt(0)).map((b, i) => b ^ k[i % k.length]);
+    return JSON.parse(td.decode(bytes));
+  }
+
+  // ---- Random draw ----
+  function randInt(n) {
+    const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n;
+  }
+  function shuffle(arr) {
+    for (let i = arr.length - 1; i > 0; i--) { const j = randInt(i + 1); [arr[i], arr[j]] = [arr[j], arr[i]]; }
+    return arr;
+  }
+  function draw(n, banned) {
+    const idx = [...Array(n).keys()];
+    for (let t = 0; t < 50000; t++) {
+      shuffle(idx);
+      if (idx.every((j, i) => j !== i && !banned.has(i + '>' + j))) return idx.slice();
+    }
+    return null;
+  }
+
+  const baseUrl = () => location.href.split('#')[0];
+  const norm = s => s.trim().replace(/\s+/g, ' ').toLowerCase();
+
+  function save(data) { try { localStorage.setItem(STORE, JSON.stringify(data)); } catch (e) {} }
+  function load() { try { return JSON.parse(localStorage.getItem(STORE) || 'null'); } catch (e) { return null; } }
+
+  function showError(msg) { const e = $('error'); e.textContent = msg; e.classList.toggle('show', !!msg); }
+
+  // ---- Setup ----
+  function initSetup() {
+    $('setup').classList.remove('hidden');
+    const saved = load();
+    if (saved) {
+      $('title').value = saved.title ?? $('title').value;
+      $('names').value = saved.names || '';
+      $('note').value = saved.note || '';
+      $('avoid').value = saved.avoid || '';
+      if (saved.avoid) document.querySelector('details').open = true;
+      if (saved.links && saved.links.length) { showResults(saved.links); return; }
+    }
+  }
+
+  $('drawBtn').addEventListener('click', () => {
+    showError('');
+    const title = $('title').value.trim();
+    const note = $('note').value.trim();
+    const names = $('names').value.split('\n').map(s => s.trim().replace(/\s+/g, ' ')).filter(Boolean);
+
+    if (names.length < 2) return showError('Add at least two names (or couples) to the hat.');
+    const seen = new Map();
+    for (const n of names) {
+      if (seen.has(norm(n))) return showError(`"${n}" is in the hat twice. Each person or couple should be on one line only.`);
+      seen.set(norm(n), seen.size);
+    }
+
+    const banned = new Set();
+    const avoidLines = $('avoid').value.split('\n').map(s => s.trim()).filter(Boolean);
+    for (const line of avoidLines) {
+      const parts = line.split('>');
+      if (parts.length !== 2) return showError(`Couldn't read "${line}". Use the form: giver > receiver`);
+      const a = seen.get(norm(parts[0])), b = seen.get(norm(parts[1]));
+      if (a === undefined || b === undefined) {
+        const missing = a === undefined ? parts[0].trim() : parts[1].trim();
+        return showError(`"${missing}" in the pairings to avoid doesn't match any name in the list. Check the spelling.`);
+      }
+      banned.add(a + '>' + b);
+    }
+
+    const result = draw(names.length, banned);
+    if (!result) return showError("There's no way to draw the names with those pairings to avoid. Try removing a few.");
+
+    const links = names.map((from, i) => ({
+      from,
+      url: baseUrl() + '#' + encode({ v: 2, t: title, f: from, r: names[result[i]], n: note, o: names.filter(x => x !== from) })
+    }));
+    save({ title, names: $('names').value, note, avoid: $('avoid').value, links });
+    showResults(links);
+  });
+
+  // ---- Results ----
+  function showResults(links) {
+    $('setup').classList.add('hidden');
+    $('results').classList.remove('hidden');
+    const list = $('linkList'); list.innerHTML = '';
+    links.forEach(({ from, url }) => {
+      const li = document.createElement('li');
+      const who = document.createElement('span'); who.className = 'who'; who.textContent = from;
+      const status = document.createElement('span'); status.className = 'done';
+      const copy = document.createElement('button'); copy.className = 'btn small'; copy.textContent = 'Copy link';
+      copy.onclick = async () => {
+        await copyText(url);
+        status.textContent = '✓ Copied'; setTimeout(() => status.textContent = '', 2000);
+      };
+      li.append(who, status);
+      if (navigator.share) {
+        const share = document.createElement('button'); share.className = 'btn ghost small'; share.textContent = 'Share';
+        share.onclick = () => navigator.share({ title: 'Your gift exchange name', text: `${from}, here's your secret gift exchange name:`, url }).catch(() => {});
+        li.append(share);
+      }
+      li.append(copy);
+      list.append(li);
+    });
+    $('copyAll').onclick = async () => {
+      const text = 'Gift exchange names are drawn! 🎁 Open only YOUR link:\n\n' +
+        links.map(l => `${l.from}: ${l.url}`).join('\n\n');
+      await copyText(text);
+      $('copyAll').textContent = '✓ Copied';
+      setTimeout(() => $('copyAll').textContent = 'Copy all links as one message', 2000);
+    };
+  }
+
+  $('redraw').addEventListener('click', () => {
+    const s = load() || {};
+    delete s.links; save(s);
+    $('results').classList.add('hidden');
+    initSetup();
+  });
+
+  async function copyText(text) {
+    try { await navigator.clipboard.writeText(text); }
+    catch (e) {
+      const ta = document.createElement('textarea'); ta.value = text; document.body.append(ta);
+      ta.select(); document.execCommand('copy'); ta.remove();
+    }
+  }
+
+  // ---- Reveal ----
+  const SVGNS = 'http://www.w3.org/2000/svg';
+  const el = (tag, attrs, parent) => { const e = document.createElementNS(SVGNS, tag); for (const a in attrs) e.setAttribute(a, attrs[a]); parent && parent.append(e); return e; };
+  const pt = (r, deg) => { const t = deg * Math.PI / 180; return [200 + r * Math.sin(t), 200 - r * Math.cos(t)]; };
+
+  function buildWheel(names) {
+    // Repeat names so the wheel always has at least 8 segments
+    let segs = shuffle(names.slice());
+    while (segs.length < 8) segs = segs.concat(shuffle(names.slice()));
+    const n = segs.length, a = 360 / n, R = 178;
+    const colors = ['#b3261e', '#1f6b45', '#f4ecd8', '#c9a227'];
+    const textColors = { '#b3261e': '#fff', '#1f6b45': '#fff', '#f4ecd8': '#8e1c16', '#c9a227': '#3b2a05' };
+    const wheel = $('wheel');
+    el('circle', { cx: 200, cy: 200, r: 196, fill: '#5a1410' }, wheel);
+    el('circle', { cx: 200, cy: 200, r: 186, fill: '#c9a227' }, wheel);
+    const fontSize = Math.max(11, Math.min(20, 240 / n));
+    segs.forEach((name, i) => {
+      // avoid two neighbours sharing a colour when the count is odd
+      let c = colors[i % colors.length];
+      if (i === n - 1 && n % colors.length === 1) c = colors[2];
+      const [x1, y1] = pt(R, i * a), [x2, y2] = pt(R, (i + 1) * a);
+      el('path', { d: `M200 200 L${x1} ${y1} A${R} ${R} 0 ${a > 180 ? 1 : 0} 1 ${x2} ${y2}Z`, fill: c, stroke: '#fff8e6', 'stroke-width': 2 }, wheel);
+      const label = name.length > 16 ? name.slice(0, 15) + '…' : name;
+      const t = el('text', {
+        x: 200 + R * 0.6, y: 200, 'text-anchor': 'middle', 'dominant-baseline': 'middle',
+        transform: `rotate(${i * a + a / 2 - 90} 200 200)`, fill: textColors[c],
+        'font-size': fontSize, 'font-weight': 700, 'font-family': '-apple-system,Segoe UI,Roboto,sans-serif'
+      }, wheel);
+      t.textContent = label;
+    });
+    // little ornaments between segments
+    for (let i = 0; i < n; i++) { const [x, y] = pt(R - 10, i * a); el('circle', { cx: x, cy: y, r: 3.2, fill: '#fff8e6' }, wheel); }
+
+    // twinkling lights on a fixed rim
+    const rim = $('rim'), bulbs = ['#ff4d4d', '#ffd84d', '#4dff88', '#4dc3ff'];
+    for (let i = 0; i < 28; i++) {
+      const [x, y] = pt(191, i * 360 / 28);
+      el('circle', { cx: x, cy: y, r: 4.6, fill: bulbs[i % 4], class: 'bulb' + (i % 2 ? ' b' : ''), style: `filter:drop-shadow(0 0 3px ${bulbs[i % 4]})` }, rim);
+    }
+    return { segs, a };
+  }
+
+  function initReveal(hash) {
+    $('reveal').classList.remove('hidden');
+    let data;
+    try { data = decode(hash); if (!data.f || !data.r) throw 0; }
+    catch (e) {
+      $('preReveal').classList.add('hidden'); $('wheelWrap').classList.add('hidden');
+      document.querySelector('#reveal .for').classList.add('hidden');
+      $('badLink').classList.remove('hidden'); return;
+    }
+    if (data.t) { $('pageTitle').textContent = data.t; document.title = data.t + ' · Family Gift Exchange'; }
+    $('pageSub').textContent = 'Spin to find out who you’re shopping for';
+    $('revealFor').textContent = data.f;
+    $('revealTo').textContent = data.r;
+    if (data.n) { $('revealNote').textContent = data.n; $('revealNote').classList.remove('hidden'); }
+
+    const others = (Array.isArray(data.o) && data.o.includes(data.r)) ? data.o : [data.r];
+    const { segs, a } = buildWheel(others);
+    let spun = false;
+
+    const spin = () => {
+      if (spun) return; spun = true;
+      $('pullBtn').disabled = true; $('hubBtn').disabled = true;
+      const targets = segs.map((s, i) => s === data.r ? i : -1).filter(i => i >= 0);
+      const i = targets[randInt(targets.length)];
+      const jitter = (Math.random() - .5) * a * 0.6;
+      const total = 360 * (6 + randInt(3)) - (i * a + a / 2) + jitter;
+      const wheel = $('wheel');
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduce) wheel.style.transition = 'transform 1.2s ease-out';
+      wheel.style.transform = `rotate(${total}deg)`;
+
+      // pointer "ticks" each time a segment passes
+      let last = 0;
+      const ptr = $('pointer');
+      const watch = () => {
+        const m = getComputedStyle(wheel).transform;
+        if (m && m !== 'none') {
+          const [ma, mb] = m.slice(7, -1).split(',').map(Number);
+          const ang = (Math.atan2(mb, ma) * 180 / Math.PI + 360) % 360;
+          const seg = Math.floor(ang / a);
+          if (seg !== last) { last = seg; ptr.classList.remove('tick'); void ptr.offsetWidth; ptr.classList.add('tick'); }
+        }
+        if (spinning) requestAnimationFrame(watch);
+      };
+      let spinning = true; requestAnimationFrame(watch);
+
+      wheel.addEventListener('transitionend', () => {
+        spinning = false;
+        $('preReveal').classList.add('hidden');
+        $('postReveal').classList.remove('hidden');
+        confetti();
+      }, { once: true });
+    };
+    $('pullBtn').addEventListener('click', spin);
+    $('hubBtn').addEventListener('click', spin);
+  }
+
+  function snow() {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const flakes = ['❄', '❅', '❆', '•'];
+    for (let i = 0; i < 36; i++) {
+      const f = document.createElement('div'); f.className = 'flake';
+      f.textContent = flakes[i % flakes.length];
+      f.style.left = Math.random() * 100 + 'vw';
+      f.style.fontSize = 8 + Math.random() * 14 + 'px';
+      f.style.opacity = .35 + Math.random() * .5;
+      f.style.setProperty('--drift', (Math.random() * 80 - 40) + 'px');
+      f.style.animationDuration = 8 + Math.random() * 10 + 's';
+      f.style.animationDelay = -Math.random() * 18 + 's';
+      document.body.append(f);
+    }
+  }
+  snow();
+
+  function confetti() {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const colors = ['#b3261e', '#c9a227', '#2f7d4f', '#fbf6ec', '#ffffff'];
+    for (let i = 0; i < 70; i++) {
+      const c = document.createElement('div'); c.className = 'confetti';
+      c.style.left = Math.random() * 100 + 'vw';
+      c.style.background = colors[i % colors.length];
+      c.style.animationDuration = 2 + Math.random() * 2 + 's';
+      c.style.animationDelay = Math.random() * .5 + 's';
+      c.style.borderRadius = Math.random() > .5 ? '50%' : '2px';
+      document.body.append(c);
+      setTimeout(() => c.remove(), 5000);
+    }
+  }
+
+  const hash = location.hash.slice(1);
+  if (hash) initReveal(hash); else initSetup();
+})();
+</script>
+</body>
+</html>
