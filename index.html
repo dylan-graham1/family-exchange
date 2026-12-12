@@ -330,19 +330,24 @@
     el('circle', { cx: 200, cy: 200, r: 196, fill: '#5a1410' }, wheel);
     el('circle', { cx: 200, cy: 200, r: 186, fill: '#c9a227' }, wheel);
     const fontSize = Math.max(11, Math.min(20, 240 / n));
+    // names sit between the hub (radius 44) and the rim (radius R)
+    const inner = 52, outer = R - 10, room = outer - inner, minFont = 9;
     segs.forEach((name, i) => {
       // avoid two neighbours sharing a colour when the count is odd
       let c = colors[i % colors.length];
       if (i === n - 1 && n % colors.length === 1) c = colors[2];
       const [x1, y1] = pt(R, i * a), [x2, y2] = pt(R, (i + 1) * a);
       el('path', { d: `M200 200 L${x1} ${y1} A${R} ${R} 0 ${a > 180 ? 1 : 0} 1 ${x2} ${y2}Z`, fill: c, stroke: '#fff8e6', 'stroke-width': 2 }, wheel);
-      const label = name.length > 16 ? name.slice(0, 15) + '…' : name;
       const t = el('text', {
-        x: 200 + R * 0.6, y: 200, 'text-anchor': 'middle', 'dominant-baseline': 'middle',
+        x: 200 + (inner + outer) / 2, y: 200, 'text-anchor': 'middle', 'dominant-baseline': 'middle',
         transform: `rotate(${i * a + a / 2 - 90} 200 200)`, fill: textColors[c],
         'font-size': fontSize, 'font-weight': 700, 'font-family': '-apple-system,Segoe UI,Roboto,sans-serif'
       }, wheel);
-      t.textContent = label;
+      t.textContent = name;
+      // shrink long names to fit, and shorten only if they'd become too small to read
+      const width = t.getComputedTextLength();
+      if (width > room) t.setAttribute('font-size', Math.max(minFont, fontSize * room / width));
+      for (let cut = name.length - 1; cut > 0 && t.getComputedTextLength() > room + 2; cut--) t.textContent = name.slice(0, cut).trimEnd() + '…';
     });
     // little ornaments between segments
     for (let i = 0; i < n; i++) { const [x, y] = pt(R - 10, i * a); el('circle', { cx: x, cy: y, r: 3.2, fill: '#fff8e6' }, wheel); }
